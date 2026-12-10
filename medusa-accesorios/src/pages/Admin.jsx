@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabase';
-import { Plus, Trash2, Edit2, Upload, Save, X, Package, Database, Sparkles } from 'lucide-react';
-import staticProducts from '../data/products';
+import { Plus, Trash2, Edit2, Upload, Save, X, Package, Database } from 'lucide-react';
 import './Admin.css';
 
 const Admin = () => {
@@ -9,7 +8,6 @@ const Admin = () => {
     const [loading, setLoading] = useState(true);
     const [uploading, setUploading] = useState(false);
     const [editingProduct, setEditingProduct] = useState(null);
-    const [isMigrating, setIsMigrating] = useState(false);
     const [formData, setFormData] = useState({
         name: '',
         price: '',
@@ -167,23 +165,6 @@ const Admin = () => {
         }
     };
 
-    const emptyDatabase = async () => {
-        if (!confirm('¡ATENCIÓN! Esto borrará TODOS los productos de la base de datos para re-iniciar la migración. ¿Estás absolutamente seguro?')) return;
-
-        try {
-            const { error } = await supabase
-                .from('products')
-                .delete()
-                .neq('id', '00000000-0000-0000-0000-000000000000');
-
-            if (error) throw error;
-            fetchProducts();
-            alert('Base de datos vaciada correctamente.');
-        } catch (error) {
-            alert('Error al vaciar: ' + error.message);
-        }
-    };
-
     const deleteStorageFile = async (fileName) => {
         if (!confirm('¿Estás seguro de borrar este archivo de imagen? Los productos que la usen dejarán de verla.')) return;
 
@@ -197,41 +178,6 @@ const Admin = () => {
             alert('Imagen eliminada permanentemente del servidor');
         } catch (error) {
             alert('Error al borrar imagen: ' + error.message);
-        }
-    };
-
-    const runMigration = async () => {
-        if (!confirm('Esto subirá todos los productos locales a la base de datos. ¿Deseas continuar?')) return;
-
-        try {
-            setIsMigrating(true);
-            const allStatic = [];
-
-            Object.keys(staticProducts).forEach(cat => {
-                if (cat !== 'destacados') {
-                    staticProducts[cat].forEach(p => {
-                        allStatic.push({
-                            name: p.name,
-                            price: p.price,
-                            category: cat,
-                            image_url: p.image
-                        });
-                    });
-                }
-            });
-
-            const { error } = await supabase
-                .from('products')
-                .insert(allStatic);
-
-            if (error) throw error;
-
-            alert(`¡Éxito! Se han migrado ${allStatic.length} productos.`);
-            fetchProducts();
-        } catch (error) {
-            alert('Error en la migración: ' + error.message);
-        } finally {
-            setIsMigrating(false);
         }
     };
 
@@ -265,35 +211,6 @@ const Admin = () => {
                     >
                         <Upload size={18} /> Almacenamiento
                     </button>
-
-                    <div style={{ marginLeft: 'auto', display: 'flex', gap: '10px' }}>
-                        <button
-                            onClick={emptyDatabase}
-                            style={{ background: 'white', color: '#ff4d4d', border: '1px solid #ff4d4d', padding: '10px 15px', borderRadius: '12px', cursor: 'pointer', fontWeight: '600' }}
-                        >
-                            Vaciar BD
-                        </button>
-                        <button
-                            className="btn-migrate"
-                            onClick={runMigration}
-                            disabled={isMigrating}
-                            style={{
-                                padding: '10px 20px',
-                                borderRadius: '12px',
-                                border: 'none',
-                                background: 'linear-gradient(135deg, #6366f1 0%, #a855f7 100%)',
-                                color: 'white',
-                                fontWeight: '600',
-                                cursor: 'pointer',
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '8px',
-                                opacity: isMigrating ? 0.6 : 1
-                            }}
-                        >
-                            <Sparkles size={18} /> {isMigrating ? 'Sincronizando...' : 'Sincronizar Locales'}
-                        </button>
-                    </div>
                 </div>
             </div>
 
