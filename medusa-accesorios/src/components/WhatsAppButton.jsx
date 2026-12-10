@@ -1,10 +1,9 @@
 import React from 'react';
+import { whatsappLink } from '../lib/contact';
 import './WhatsAppButton.css';
 
 const WhatsAppButton = () => {
-  const phoneNumber = '3816383652';
-  const message = 'Hola! Me gustaría obtener más información sobre sus productos.';
-  const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+  const whatsappUrl = whatsappLink('Hola! Me gustaría obtener más información sobre sus productos.');
 
   return (
     <a

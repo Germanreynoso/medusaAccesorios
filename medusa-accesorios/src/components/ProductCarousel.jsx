@@ -1,19 +1,26 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ProductCard from './ProductCard';
+import { useMotion } from '../lib/motion';
 import './ProductCarousel.css';
 
-const ProductCarousel = ({ products, label = 'Productos' }) => {
+const AUTOPLAY_MS = 5000;
+
+const ProductCarousel = ({ products, label = 'Productos', autoPlay = false }) => {
   const trackRef = useRef(null);
   const prevRef = useRef(null);
   const nextRef = useRef(null);
   const pendingRef = useRef(null);
   const settledRef = useRef(0);
   const perViewRef = useRef(1);
+  const autoRef = useRef(false);
 
   const [scrollable, setScrollable] = useState(false);
   const [perView, setPerView] = useState(1);
   const [page, setPage] = useState(0);
   const [status, setStatus] = useState('');
+  const [userPaused, setUserPaused] = useState(false);
+  const [interacting, setInteracting] = useState(false);
+  const { allowed: motionAllowed } = useMotion();
 
   const count = products.length;
   const pageCount = Math.max(1, Math.ceil(count / perView));
@@ -59,9 +66,32 @@ const ProductCarousel = ({ products, label = 'Productos' }) => {
 
   // Los clics rápidos parten de la página a la que ya se está yendo.
   const step = (direction) => {
+    autoRef.current = false;
     const base = pendingRef.current ?? pageFromScroll();
     goToPage(base + direction);
   };
+
+  const goToMarker = (index) => {
+    autoRef.current = false;
+    goToPage(index);
+  };
+
+  // Avance automático: se detiene con el cursor o el foco encima, con la pestaña
+  // oculta, con el botón de pausa o con las animaciones del sitio desactivadas.
+  const autoPlaying = autoPlay && scrollable && motionAllowed && !userPaused;
+  useEffect(() => {
+    if (!autoPlaying || interacting) return undefined;
+    const timer = setInterval(() => {
+      if (document.hidden) return;
+      const pages = Math.max(1, Math.ceil(count / perViewRef.current));
+      const base = pendingRef.current ?? pageFromScroll();
+      autoRef.current = true;
+      goToPage(base >= pages - 1 ? 0 : base + 1);
+    }, AUTOPLAY_MS);
+    return () => clearInterval(timer);
+    // goToPage y pageFromScroll solo leen refs y count.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoPlaying, interacting, count]);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -84,9 +114,13 @@ const ProductCarousel = ({ products, label = 'Productos' }) => {
 
       if (current !== settledRef.current) {
         settledRef.current = current;
-        const first = Math.min(current * per, Math.max(0, count - per));
-        setStatus(`Productos ${first + 1} a ${Math.min(count, first + per)} de ${count}`);
+        // El avance automático no se anuncia: interrumpiría al lector cada pocos segundos.
+        if (!autoRef.current) {
+          const first = Math.min(current * per, Math.max(0, count - per));
+          setStatus(`Productos ${first + 1} a ${Math.min(count, first + per)} de ${count}`);
+        }
       }
+      autoRef.current = false;
     };
 
     const onScroll = () => {
@@ -151,7 +185,14 @@ const ProductCarousel = ({ products, label = 'Productos' }) => {
     : {};
 
   return (
-    <div className={`carousel${scrollable ? ' is-scrollable' : ''}`} {...carouselProps}>
+    <div
+      className="carousel"
+      {...carouselProps}
+      onPointerEnter={() => setInteracting(true)}
+      onPointerLeave={() => setInteracting(false)}
+      onFocus={() => setInteracting(true)}
+      onBlur={() => setInteracting(false)}
+    >
       <div className="carousel-viewport">
         {scrollable && (
           <div className="carousel-controls">
@@ -204,17 +245,28 @@ const ProductCarousel = ({ products, label = 'Productos' }) => {
       </p>
 
       {scrollable && pageCount > 1 && (
-        <nav className="carousel-markers" aria-label="Elegir página de productos">
-          {Array.from({ length: pageCount }, (_, index) => (
+        <div className="carousel-footer">
+          <nav className="carousel-markers" aria-label="Elegir página de productos">
+            {Array.from({ length: pageCount }, (_, index) => (
+              <button
+                key={index}
+                type="button"
+                aria-label={`Ir a la página ${index + 1} de ${pageCount}`}
+                aria-current={index === page ? 'true' : undefined}
+                onClick={() => goToMarker(index)}
+              />
+            ))}
+          </nav>
+          {autoPlay && motionAllowed && (
             <button
-              key={index}
               type="button"
-              aria-label={`Ir a la página ${index + 1} de ${pageCount}`}
-              aria-current={index === page ? 'true' : undefined}
-              onClick={() => goToPage(index)}
-            />
-          ))}
-        </nav>
+              className="carousel-pause"
+              onClick={() => setUserPaused((value) => !value)}
+            >
+              {userPaused ? 'Reproducir' : 'Pausar'}
+            </button>
+          )}
+        </div>
       )}
     </div>
   );

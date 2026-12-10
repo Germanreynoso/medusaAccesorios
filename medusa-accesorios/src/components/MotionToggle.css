@@ -1,0 +1,46 @@
+.motion-toggle {
+  position: fixed;
+  inset-block-end: 20px;
+  inset-inline-start: 20px;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.875rem;
+  background: rgba(20, 20, 20, 0.9);
+  color: #f5f5f5;
+  border: 1px solid rgba(212, 175, 55, 0.6);
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.8125rem;
+  touch-action: manipulation;
+}
+
+.motion-toggle:hover {
+  background: #2a2a2a;
+  color: #d4af37;
+}
+
+/* Con movimiento reducido en el sistema ya no hay nada que pausar. */
+@media (prefers-reduced-motion: reduce) {
+  .motion-toggle {
+    display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .motion-toggle {
+    inset-block-end: 15px;
+    inset-inline-start: 15px;
+    padding: 0.5rem;
+  }
+
+  .motion-toggle span {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

@@ -60,6 +60,45 @@
   opacity: 0.1;
 }
 
+.hero-sparkles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Destello de cuatro puntas. Quieto por defecto; el movimiento es opcional. */
+.hero-sparkles span {
+  position: absolute;
+  inset-inline-start: var(--x);
+  inset-block-start: var(--y);
+  inline-size: var(--size);
+  block-size: var(--size);
+  background: #f6e7a6;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  opacity: 0.35;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='off']) .hero-sparkles span {
+    animation: sparkle var(--duration) ease-in-out var(--delay) infinite;
+  }
+}
+
+@keyframes sparkle {
+  0%,
+  100% {
+    opacity: 0;
+    scale: 0.3;
+    translate: 0 0;
+  }
+
+  50% {
+    opacity: 0.9;
+    scale: 1;
+    translate: 0 -12px;
+  }
+}
+
 .hero .container {
   position: relative;
   z-index: 1;
@@ -83,6 +122,43 @@
   margin-block-end: 20px;
   color: #d4af37;
   text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* Reflejo que recorre el título, como luz sobre oro. */
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .hero h1 {
+    background: linear-gradient(
+      110deg,
+      #d4af37 0%,
+      #d4af37 42%,
+      #fff6d0 50%,
+      #d4af37 58%,
+      #d4af37 100%
+    );
+    background-size: 250% 100%;
+    background-position: 100% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :root:not([data-motion='off']) .hero h1 {
+      animation: fadeInUp 1s ease-out, title-shine 5s ease-in-out 1s infinite;
+    }
+  }
+}
+
+@keyframes title-shine {
+  0%,
+  35% {
+    background-position: 100% 0;
+  }
+
+  100% {
+    background-position: 0 0;
+  }
 }
 
 .slogan {
@@ -136,4 +212,45 @@
     padding: 100px 0 60px;
     min-block-size: auto;
   }
+}
+
+/* Cinta de mensajes */
+.ticker {
+  --marquee-gap: 2.5rem;
+  padding-block: 0.75rem;
+  background: #111;
+  border-block: 1px solid rgba(212, 175, 55, 0.35);
+  color: #f5f5f5;
+  font-family: 'Cinzel', serif;
+  font-size: clamp(0.8125rem, 0.7rem + 0.5vw, 1rem);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.ticker-separator {
+  color: #d4af37;
+}
+
+/* Cinta de clientas */
+.clients {
+  padding: clamp(3rem, 2rem + 4vw, 5rem) 0;
+}
+
+.clients h2 {
+  text-align: center;
+  margin-block-end: clamp(1.5rem, 1rem + 2.5vw, 3.5rem);
+  font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.25rem);
+}
+
+.clients-strip {
+  --marquee-gap: 1.25rem;
+}
+
+.clients-strip img {
+  inline-size: clamp(9rem, 22vw, 15rem);
+  block-size: auto;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  border-radius: 1rem;
 }

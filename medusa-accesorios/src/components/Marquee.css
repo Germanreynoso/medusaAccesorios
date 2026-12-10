@@ -1,0 +1,48 @@
+/* Sin movimiento: una sola copia, desplazable a mano. */
+.marquee {
+  inline-size: 100%;
+  overflow-x: auto;
+}
+
+.marquee-track {
+  display: flex;
+  inline-size: max-content;
+}
+
+.marquee-group {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-around;
+  gap: var(--marquee-gap, 2rem);
+  min-inline-size: 100vw;
+  padding-inline-end: var(--marquee-gap, 2rem);
+}
+
+.marquee-copy {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='off']) .marquee {
+    overflow: hidden;
+  }
+
+  :root:not([data-motion='off']) .marquee-copy {
+    display: flex;
+  }
+
+  :root:not([data-motion='off']) .marquee-track {
+    animation: marquee-slide var(--marquee-duration, 40s) linear infinite;
+  }
+
+  :root:not([data-motion='off']) .marquee:hover .marquee-track {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes marquee-slide {
+  to {
+    translate: -50% 0;
+  }
+}

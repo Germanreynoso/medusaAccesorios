@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import WhatsAppButton from './components/WhatsAppButton';
+import MotionToggle from './components/MotionToggle';
 import Home from './pages/Home';
 import Admin from './pages/Admin';
 import Login from './pages/Login';
@@ -41,6 +42,7 @@ function App() {
       </main>
       <Footer />
       <WhatsAppButton />
+      <MotionToggle />
     </div>
   );
 }

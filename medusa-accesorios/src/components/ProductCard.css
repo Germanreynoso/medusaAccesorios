@@ -1,8 +1,10 @@
 /* La tarjeta se adapta a su propio ancho, no al de la pantalla. */
 .product-card {
   container-type: inline-size;
+  position: relative;
   display: grid;
-  align-content: start;
+  /* imagen, nombre (ocupa lo que sobre), precio, acción */
+  grid-template-rows: auto 1fr auto auto;
   inline-size: 100%;
   overflow: hidden;
   text-align: center;
@@ -33,7 +35,7 @@
 
 .product-card > .price {
   justify-self: center;
-  margin-block: clamp(0.5rem, 4cqi, 1rem) clamp(0.75rem, 6cqi, 1.5rem);
+  margin-block: clamp(0.5rem, 4cqi, 1rem) 0;
   padding: 0.25em 0.9em;
   color: #d4af37;
   font-size: clamp(0.8125rem, 5cqi, 1.25rem);
@@ -41,6 +43,49 @@
   background: rgba(212, 175, 55, 0.1);
   border: 1px solid rgba(212, 175, 55, 0.3);
   border-radius: 999px;
+}
+
+.product-card > footer {
+  padding: clamp(0.5rem, 4cqi, 1rem) clamp(0.5rem, 5cqi, 1.25rem) clamp(0.75rem, 6cqi, 1.5rem);
+}
+
+.card-action {
+  display: block;
+  padding: 0.5em 0.75em;
+  background: #d4af37;
+  color: #0a0a0a;
+  border-radius: 999px;
+  font-family: 'Cinzel', serif;
+  font-size: clamp(0.8125rem, 4.5cqi, 1rem);
+  font-weight: 700;
+  transition: background-color 0.2s ease;
+}
+
+.card-action:hover {
+  background: #f5f5f5;
+  color: #0a0a0a;
+}
+
+/* Reflejo que cruza la tarjeta al pasar el cursor, como luz sobre metal. */
+.product-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(255, 246, 208, 0.35) 50%,
+    transparent 65%
+  );
+  translate: -120% 0;
+  pointer-events: none;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .product-card:hover::after {
+    translate: 120% 0;
+    transition: translate 0.8s ease;
+  }
 }
 
 @media (hover: hover) {

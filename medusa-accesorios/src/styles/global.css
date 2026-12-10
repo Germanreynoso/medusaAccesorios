@@ -142,3 +142,24 @@ button:hover {
   }
 
 }
+/* Aparición al hacer scroll: decorativa, solo donde el navegador la soporta. */
+.reveal-block {
+  inline-size: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    @keyframes reveal-in {
+      from {
+        opacity: 0;
+        translate: 0 2.5rem;
+      }
+    }
+
+    :root:not([data-motion='off']) .reveal {
+      animation: reveal-in auto linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+  }
+}
