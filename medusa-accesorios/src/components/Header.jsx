@@ -3,15 +3,15 @@ import logoImg from '../assets/Logo.jpeg';
 import './Header.css';
 
 const NAV_LINKS = [
-  { id: 'hero', label: 'Inicio', icon: '🏠' },
-  { id: 'collares', label: 'Collares', icon: '📿' },
-  { id: 'pulseras', label: 'Pulseras', icon: '💍' },
-  { id: 'aros', label: 'Aros', icon: '👂' },
-  { id: 'anillos', label: 'Anillos', icon: '💎' },
-  { id: 'tobilleras', label: 'Tobilleras', icon: '🦵' },
-  { id: 'esclavas', label: 'Esclavas', icon: '⛓️' },
-  { id: 'conjuntos', label: 'Conjuntos', icon: '👑' },
-  { id: 'sets', label: 'Sets', icon: '✨' },
+  { id: 'hero', label: 'Inicio' },
+  { id: 'collares', label: 'Collares' },
+  { id: 'pulseras', label: 'Pulseras' },
+  { id: 'aros', label: 'Aros' },
+  { id: 'anillos', label: 'Anillos' },
+  { id: 'tobilleras', label: 'Tobilleras' },
+  { id: 'esclavas', label: 'Esclavas' },
+  { id: 'conjuntos', label: 'Conjuntos' },
+  { id: 'sets', label: 'Sets' },
 ];
 
 const isPopoverOpen = (el) => {
@@ -118,9 +118,7 @@ const Header = () => {
           >
             {NAV_LINKS.map((link) => (
               <li key={link.id}>
-                <a href={`/#${link.id}`}>
-                  <span aria-hidden="true">{link.icon}</span> {link.label}
-                </a>
+                <a href={`/#${link.id}`}>{link.label}</a>
               </li>
             ))}
           </ul>

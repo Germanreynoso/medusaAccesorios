@@ -2,64 +2,65 @@ import React, { useEffect, useRef, useState } from 'react';
 import ProductCard from './ProductCard';
 import './ProductCarousel.css';
 
-const MAX_MARKERS = 15;
-
 const ProductCarousel = ({ products, label = 'Productos' }) => {
   const trackRef = useRef(null);
   const prevRef = useRef(null);
   const nextRef = useRef(null);
   const pendingRef = useRef(null);
   const settledRef = useRef(0);
+  const perViewRef = useRef(1);
 
   const [scrollable, setScrollable] = useState(false);
-  const [current, setCurrent] = useState(0);
+  const [perView, setPerView] = useState(1);
+  const [page, setPage] = useState(0);
   const [status, setStatus] = useState('');
 
   const count = products.length;
+  const pageCount = Math.max(1, Math.ceil(count / perView));
 
-  const nearestIndex = () => {
+  // Página actual según la posición real del scroll, no según un contador aparte.
+  const pageFromScroll = () => {
     const track = trackRef.current;
-    const trackRect = track.getBoundingClientRect();
-    const center = trackRect.left + trackRect.width / 2;
-    let best = 0;
+    const per = perViewRef.current;
+    const pages = Math.max(1, Math.ceil(count / per));
+    if (track.scrollLeft + track.clientWidth >= track.scrollWidth - 2) return pages - 1;
+
+    const start = track.getBoundingClientRect().left;
+    let first = 0;
     let bestDistance = Infinity;
     Array.from(track.children).forEach((slide, index) => {
-      const rect = slide.getBoundingClientRect();
-      const distance = Math.abs(rect.left + rect.width / 2 - center);
+      const distance = Math.abs(slide.getBoundingClientRect().left - start);
       if (distance < bestDistance) {
         bestDistance = distance;
-        best = index;
+        first = index;
       }
     });
-    return best;
+    return Math.min(pages - 1, Math.round(first / per));
   };
 
-  // Desplaza solo la pista, hasta la posición de ajuste de esa diapositiva.
-  const scrollToIndex = (index) => {
+  // Desplaza solo la pista hasta dejar el primer producto de la página al inicio.
+  const goToPage = (target) => {
     const track = trackRef.current;
-    const slide = track.children[index];
+    const per = perViewRef.current;
+    const pages = Math.max(1, Math.ceil(count / per));
+    const next = Math.max(0, Math.min(pages - 1, target));
+    const slide = track.children[Math.min(next * per, Math.max(0, count - per))];
     if (!slide) return;
-    const trackRect = track.getBoundingClientRect();
-    const rect = slide.getBoundingClientRect();
-    const delta = rect.left + rect.width / 2 - (trackRect.left + trackRect.width / 2);
+
+    const delta = slide.getBoundingClientRect().left - track.getBoundingClientRect().left;
+    setPage(next);
     if (Math.abs(delta) < 1) {
       pendingRef.current = null;
       return;
     }
+    pendingRef.current = next;
     track.scrollBy({ left: delta });
   };
 
-  const goTo = (index) => {
-    const target = Math.max(0, Math.min(count - 1, index));
-    pendingRef.current = target;
-    setCurrent(target);
-    scrollToIndex(target);
-  };
-
-  // Los clics rápidos parten de la diapositiva a la que ya se está yendo.
+  // Los clics rápidos parten de la página a la que ya se está yendo.
   const step = (direction) => {
-    const base = pendingRef.current ?? nearestIndex();
-    goTo(base + direction);
+    const base = pendingRef.current ?? pageFromScroll();
+    goToPage(base + direction);
   };
 
   useEffect(() => {
@@ -71,17 +72,20 @@ const ProductCarousel = ({ products, label = 'Productos' }) => {
 
     const settle = () => {
       pendingRef.current = null;
-      const index = nearestIndex();
-      setCurrent(index);
+      const per = perViewRef.current;
+      const pages = Math.max(1, Math.ceil(count / per));
+      const current = pageFromScroll();
+      setPage(current);
 
       // Un botón que se deshabilita con el foco puesto lo pierde: se pasa al opuesto.
       const active = document.activeElement;
-      if (index === 0 && active === prevRef.current) nextRef.current?.focus();
-      if (index === count - 1 && active === nextRef.current) prevRef.current?.focus();
+      if (current === 0 && active === prevRef.current) nextRef.current?.focus();
+      if (current === pages - 1 && active === nextRef.current) prevRef.current?.focus();
 
-      if (index !== settledRef.current) {
-        settledRef.current = index;
-        setStatus(`Producto ${index + 1} de ${count}`);
+      if (current !== settledRef.current) {
+        settledRef.current = current;
+        const first = Math.min(current * per, Math.max(0, count - per));
+        setStatus(`Productos ${first + 1} a ${Math.min(count, first + per)} de ${count}`);
       }
     };
 
@@ -89,7 +93,7 @@ const ProductCarousel = ({ products, label = 'Productos' }) => {
       if (pendingRef.current !== null || frame) return;
       frame = requestAnimationFrame(() => {
         frame = 0;
-        if (pendingRef.current === null) setCurrent(nearestIndex());
+        if (pendingRef.current === null) setPage(pageFromScroll());
       });
     };
 
@@ -100,11 +104,19 @@ const ProductCarousel = ({ products, label = 'Productos' }) => {
 
     const measure = () => {
       const canScroll = track.scrollWidth > track.clientWidth + 1;
+      const slide = track.children[0];
+      let per = 1;
+      if (canScroll && slide) {
+        const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+        per = Math.max(1, Math.round((track.clientWidth + gap) / (slide.offsetWidth + gap)));
+      }
+      perViewRef.current = per;
+      setPerView(per);
       setScrollable(canScroll);
       if (canScroll) {
-        const index = nearestIndex();
-        settledRef.current = index;
-        setCurrent(index);
+        const current = pageFromScroll();
+        settledRef.current = current;
+        setPage(current);
       }
     };
 
@@ -128,6 +140,8 @@ const ProductCarousel = ({ products, label = 'Productos' }) => {
       track.removeEventListener('scrollend', settle);
       track.removeEventListener('scroll', onScrollDebounced);
     };
+    // pageFromScroll solo lee refs y count: no hace falta volver a suscribir.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [count]);
 
   if (count === 0) return null;
@@ -137,15 +151,15 @@ const ProductCarousel = ({ products, label = 'Productos' }) => {
     : {};
 
   return (
-    <div className="carousel" {...carouselProps}>
+    <div className={`carousel${scrollable ? ' is-scrollable' : ''}`} {...carouselProps}>
       <div className="carousel-viewport">
         {scrollable && (
           <div className="carousel-controls">
             <button
               type="button"
               ref={prevRef}
-              aria-label="Producto anterior"
-              disabled={current === 0}
+              aria-label="Productos anteriores"
+              disabled={page === 0}
               onClick={() => step(-1)}
             >
               <span aria-hidden="true">‹</span>
@@ -153,8 +167,8 @@ const ProductCarousel = ({ products, label = 'Productos' }) => {
             <button
               type="button"
               ref={nextRef}
-              aria-label="Producto siguiente"
-              disabled={current === count - 1}
+              aria-label="Productos siguientes"
+              disabled={page === pageCount - 1}
               onClick={() => step(1)}
             >
               <span aria-hidden="true">›</span>
@@ -189,15 +203,15 @@ const ProductCarousel = ({ products, label = 'Productos' }) => {
         {status}
       </p>
 
-      {scrollable && count <= MAX_MARKERS && (
-        <nav className="carousel-markers" aria-label="Elegir producto">
-          {products.map((product, index) => (
+      {scrollable && pageCount > 1 && (
+        <nav className="carousel-markers" aria-label="Elegir página de productos">
+          {Array.from({ length: pageCount }, (_, index) => (
             <button
-              key={product.id}
+              key={index}
               type="button"
-              aria-label={`Ir al producto ${index + 1}`}
-              aria-current={index === current ? 'true' : undefined}
-              onClick={() => goTo(index)}
+              aria-label={`Ir a la página ${index + 1} de ${pageCount}`}
+              aria-current={index === page ? 'true' : undefined}
+              onClick={() => goToPage(index)}
             />
           ))}
         </nav>

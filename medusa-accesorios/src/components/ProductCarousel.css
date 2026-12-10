@@ -1,7 +1,7 @@
 .carousel {
   container-type: inline-size;
   inline-size: 100%;
-  max-inline-size: 44rem;
+  max-inline-size: 75rem;
   margin-inline: auto;
 }
 
@@ -20,15 +20,21 @@
   display: flex;
 }
 
-/* Ancho: pista con scroll nativo y ajuste por diapositiva. */
+/* Ancho: fila de varios productos; si no entran todos, se pagina con scroll nativo. */
 @container (min-width: 40rem) {
+  /* Lugar para las flechas a los lados, sin tapar productos. */
+  .carousel-viewport {
+    padding-inline: 3.75rem;
+  }
+
   .carousel-track {
-    --slide: min(26rem, 64cqi);
-    --gap: 1.5rem;
+    --per-view: 3;
+    --gap: 1.25rem;
     display: flex;
+    justify-content: safe center;
     gap: var(--gap);
     overflow-x: auto;
-    /* mandatory: la pista siempre descansa sobre un producto. */
+    /* mandatory: la pista siempre descansa con un producto al inicio, sin cortes. */
     scroll-snap-type: x mandatory;
     /* Solo el eje de scroll, para que la página siga desplazándose en vertical. */
     overscroll-behavior-x: contain;
@@ -37,16 +43,15 @@
     scrollbar-color: #d4af37 #1a1a1a;
   }
 
-  /* Espaciadores para que el primero y el último también puedan centrarse. */
-  .carousel-track::before,
-  .carousel-track::after {
-    content: '';
-    flex: 0 0 calc((100% - var(--slide)) / 2 - var(--gap));
-  }
-
   .carousel-slide {
-    flex: 0 0 var(--slide);
-    scroll-snap-align: center;
+    flex: 0 0 calc((100% - (var(--per-view) - 1) * var(--gap)) / var(--per-view));
+    scroll-snap-align: start;
+  }
+}
+
+@container (min-width: 60rem) {
+  .carousel-track {
+    --per-view: 4;
   }
 }
 
