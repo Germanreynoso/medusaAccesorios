@@ -25,7 +25,7 @@ const Login = () => {
             if (error) throw error;
 
             navigate('/admin');
-        } catch (error) {
+        } catch {
             setError('Credenciales inválidas. Verifica tu correo y contraseña.');
         } finally {
             setLoading(false);

@@ -4,6 +4,8 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import WhatsAppButton from './components/WhatsAppButton';
 import MotionToggle from './components/MotionToggle';
+import ProductDialog from './components/ProductDialog';
+import ConsultList from './components/ConsultList';
 import Home from './pages/Home';
 import Admin from './pages/Admin';
 import Login from './pages/Login';
@@ -43,6 +45,8 @@ function App() {
       <Footer />
       <WhatsAppButton />
       <MotionToggle />
+      <ConsultList />
+      <ProductDialog />
     </div>
   );
 }

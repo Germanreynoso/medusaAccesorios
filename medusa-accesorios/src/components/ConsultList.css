@@ -1,0 +1,112 @@
+.list-button {
+  position: fixed;
+  inset-block-end: 80px;
+  inset-inline-end: 20px;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.125rem;
+  background: #d4af37;
+  color: #0a0a0a;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 700;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
+  touch-action: manipulation;
+}
+
+.list-dialog {
+  inline-size: min(92vw, 34rem);
+}
+
+.list-dialog-body {
+  display: grid;
+  gap: 1.25rem;
+  padding: 1.5rem;
+}
+
+.list-dialog-body h2 {
+  font-size: 1.5rem;
+}
+
+.list-items {
+  display: grid;
+  gap: 0.625rem;
+  list-style: none;
+}
+
+.list-items li {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  background: #1f1f1f;
+  border: 1px solid rgba(212, 175, 55, 0.2);
+  border-radius: 0.75rem;
+}
+
+.list-items img {
+  inline-size: 3.5rem;
+  block-size: 3.5rem;
+  object-fit: cover;
+  border-radius: 0.5rem;
+}
+
+.list-item-name {
+  overflow-wrap: anywhere;
+}
+
+.list-item-price {
+  color: #d4af37;
+  font-weight: 700;
+}
+
+.list-item-remove {
+  display: grid;
+  place-items: center;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  padding: 0;
+  background: transparent;
+  color: #f5f5f5;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+}
+
+.list-item-remove:hover {
+  background: #b3261e;
+  color: #fff;
+}
+
+.list-actions {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.list-actions .card-action {
+  padding: 0.8em 1em;
+  font-size: 1rem;
+  text-align: center;
+}
+
+.list-clear {
+  padding: 0.5rem;
+  background: none;
+  color: #ccc;
+  font-size: 0.875rem;
+  text-decoration: underline;
+}
+
+.list-clear:hover {
+  background: none;
+  color: #f5f5f5;
+}
+
+@media (max-width: 480px) {
+  .list-button {
+    inset-block-end: 70px;
+    inset-inline-end: 15px;
+  }
+}

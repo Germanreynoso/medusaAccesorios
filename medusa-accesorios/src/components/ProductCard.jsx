@@ -1,28 +1,54 @@
 import React from 'react';
-import { whatsappLink } from '../lib/contact';
+import { Check, Plus } from 'lucide-react';
+import { BADGE_LABELS, consultLink } from '../lib/product';
+import { toggleInList, useConsultList } from '../lib/consultList';
+import { openProduct } from '../lib/productDialog';
+import { track } from '../lib/track';
 import './ProductCard.css';
 
 const ProductCard = ({ product }) => {
-  const consultUrl = whatsappLink(
-    `Hola! Quiero consultar por este producto: ${product.name} (${product.price}).`
-  );
+  const list = useConsultList();
+  const inList = list.some((item) => item.id === product.id);
 
   return (
-    <article className="product-card">
+    <article className={`product-card${product.badge ? ` is-${product.badge}` : ''}`}>
       <img
         src={product.image}
-        alt={product.name}
+        alt=""
         width="400"
         height="400"
         loading="lazy"
         decoding="async"
       />
-      <h3>{product.name}</h3>
+      {product.badge && (
+        <p className={`badge badge-${product.badge}`}>{BADGE_LABELS[product.badge]}</p>
+      )}
+      <h3>
+        <button type="button" className="card-link" onClick={() => openProduct(product)}>
+          {product.name}
+        </button>
+      </h3>
       <p className="price">{product.price}</p>
       <footer>
-        <a className="card-action" href={consultUrl} target="_blank" rel="noopener noreferrer">
+        <a
+          className="card-action"
+          href={consultLink(product)}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => track('consult', product.id)}
+        >
           Consultar<span className="visually-hidden"> por {product.name}</span>
         </a>
+        <button
+          type="button"
+          className="card-list"
+          aria-pressed={inList}
+          aria-label={`${product.name} en mi lista de consulta`}
+          title={inList ? 'Quitar de mi lista' : 'Agregar a mi lista'}
+          onClick={() => toggleInList(product)}
+        >
+          {inList ? <Check size={18} aria-hidden="true" /> : <Plus size={18} aria-hidden="true" />}
+        </button>
       </footer>
     </article>
   );
