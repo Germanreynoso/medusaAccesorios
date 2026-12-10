@@ -1,193 +1,136 @@
-/* Desktop Carousel */
-.product-carousel {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-  max-width: 600px;
-  margin: 0 auto;
+.carousel {
+  container-type: inline-size;
+  inline-size: 100%;
+  max-inline-size: 44rem;
+  margin-inline: auto;
 }
 
-.carousel-container {
+.carousel-viewport {
   position: relative;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  touch-action: pan-y;
 }
 
-.carousel-content {
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+/* Angosto: grilla con todos los productos a la vista. */
+.carousel-track {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 1rem;
 }
 
-.carousel-btn {
+.carousel-slide {
+  display: flex;
+}
+
+/* Ancho: pista con scroll nativo y ajuste por diapositiva. */
+@container (min-width: 40rem) {
+  .carousel-track {
+    --slide: min(26rem, 64cqi);
+    --gap: 1.5rem;
+    display: flex;
+    gap: var(--gap);
+    overflow-x: auto;
+    /* mandatory: la pista siempre descansa sobre un producto. */
+    scroll-snap-type: x mandatory;
+    /* Solo el eje de scroll, para que la página siga desplazándose en vertical. */
+    overscroll-behavior-x: contain;
+    touch-action: manipulation;
+    padding-block: 0.5rem 1rem;
+    scrollbar-color: #d4af37 #1a1a1a;
+  }
+
+  /* Espaciadores para que el primero y el último también puedan centrarse. */
+  .carousel-track::before,
+  .carousel-track::after {
+    content: '';
+    flex: 0 0 calc((100% - var(--slide)) / 2 - var(--gap));
+  }
+
+  .carousel-slide {
+    flex: 0 0 var(--slide);
+    scroll-snap-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .carousel-track {
+    scroll-behavior: smooth;
+  }
+}
+
+/* El contenedor no captura el puntero: la pista sigue siendo arrastrable. */
+.carousel-controls {
   position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  background: rgba(212, 175, 55, 0.9);
-  color: #0a0a0a;
-  border: none;
-  border-radius: 50%;
-  width: 60px;
-  height: 60px;
-  font-size: 28px;
-  font-weight: bold;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  z-index: 10;
+  inset: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
-  justify-content: center;
-  box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+  justify-content: space-between;
+  pointer-events: none;
 }
 
-.carousel-btn:hover {
-  background: #d4af37;
-  transform: translateY(-50%) scale(1.1);
-  box-shadow: 0 6px 20px rgba(212, 175, 55, 0.5);
-}
-
-.carousel-btn-prev {
-  left: -35px;
-}
-
-.carousel-btn-next {
-  right: -35px;
-}
-
-.carousel-indicators {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 30px;
-}
-
-.indicator {
-  width: 12px;
-  height: 12px;
+.carousel-controls button {
+  pointer-events: auto;
+  touch-action: manipulation;
+  display: grid;
+  place-items: center;
+  inline-size: 3rem;
+  block-size: 3rem;
+  padding: 0;
   border-radius: 50%;
-  border: 2px solid #d4af37;
-  background: transparent;
-  cursor: pointer;
-  transition: all 0.3s ease;
+  background: #d4af37;
+  color: #0a0a0a;
+  font-size: 1.75rem;
+  line-height: 1;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
 }
 
-.indicator:hover {
+.carousel-controls button:hover:not(:disabled) {
+  background: #f5f5f5;
+}
+
+.carousel-controls button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.carousel-markers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem;
+  margin-block-start: 1rem;
+}
+
+/* Área de toque de 24px; el punto visible se dibuja adentro. */
+.carousel-markers button {
+  display: grid;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  padding: 0;
+  background: transparent;
+  border-radius: 999px;
+  touch-action: manipulation;
+}
+
+.carousel-markers button::before {
+  content: '';
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  border: 2px solid #d4af37;
+  border-radius: 999px;
+  transition: background-color 0.2s ease;
+}
+
+.carousel-markers button:hover::before {
   background: rgba(212, 175, 55, 0.5);
 }
 
-.indicator.active {
+/* El activo se distingue por forma además de color. */
+.carousel-markers button[aria-current='true'] {
+  inline-size: 2.25rem;
+}
+
+.carousel-markers button[aria-current='true']::before {
+  inline-size: 1.5rem;
   background: #d4af37;
-  transform: scale(1.2);
-}
-
-/* Mobile Grid Layout */
-.product-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 15px;
-  width: 100%;
-  max-width: 100%;
-  padding: 0 10px;
-  box-sizing: border-box;
-}
-
-.grid-item {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  animation: fadeInUp 0.6s ease-out;
-  animation-fill-mode: both;
-}
-
-.grid-item:nth-child(1) { animation-delay: 0.1s; }
-.grid-item:nth-child(2) { animation-delay: 0.2s; }
-.grid-item:nth-child(3) { animation-delay: 0.3s; }
-.grid-item:nth-child(4) { animation-delay: 0.4s; }
-.grid-item:nth-child(5) { animation-delay: 0.5s; }
-.grid-item:nth-child(6) { animation-delay: 0.6s; }
-.grid-item:nth-child(7) { animation-delay: 0.7s; }
-.grid-item:nth-child(8) { animation-delay: 0.8s; }
-.grid-item:nth-child(9) { animation-delay: 0.9s; }
-.grid-item:nth-child(10) { animation-delay: 1.0s; }
-
-/* Tablet */
-@media (max-width: 768px) {
-  .product-carousel {
-    max-width: 400px;
-  }
-
-  .carousel-btn {
-    width: 45px;
-    height: 45px;
-    font-size: 20px;
-  }
-
-  .carousel-btn-prev {
-    left: -20px;
-  }
-
-  .carousel-btn-next {
-    right: -20px;
-  }
-
-  .indicator {
-    width: 10px;
-    height: 10px;
-  }
-
-  .product-grid {
-    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-    gap: 12px;
-    padding: 0 8px;
-  }
-}
-
-/* Mobile */
-@media (max-width: 480px) {
-  .product-carousel {
-    max-width: 350px;
-  }
-
-  .carousel-btn {
-    width: 40px;
-    height: 40px;
-    font-size: 18px;
-  }
-
-  .carousel-btn-prev {
-    left: -15px;
-  }
-
-  .carousel-btn-next {
-    right: -15px;
-  }
-
-  .carousel-indicators {
-    margin-top: 20px;
-    gap: 8px;
-  }
-
-  .indicator {
-    width: 8px;
-    height: 8px;
-  }
-
-  .product-grid {
-    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-    gap: 10px;
-    padding: 0 5px;
-  }
-}
-
-/* Small mobile */
-@media (max-width: 360px) {
-  .product-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 8px;
-  }
 }

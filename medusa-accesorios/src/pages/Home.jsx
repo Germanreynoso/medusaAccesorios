@@ -61,18 +61,17 @@ const Home = () => {
     { key: 'sets', name: 'Sets' }
   ];
 
+  // Las secciones llegan después de la carga: si la URL trae #categoria, ir a ella.
+  useEffect(() => {
+    if (loading || !window.location.hash) return;
+    document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+  }, [loading]);
+
   if (loading) {
     return (
-      <div className="home-loading" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', flexDirection: 'column', gap: '20px' }}>
-        <img src={logoImg} alt="Cargando..." style={{ width: '100px', borderRadius: '50%', animation: 'pulse 2s infinite' }} />
-        <p style={{ color: '#666', fontWeight: '500' }}>Cargando elegancia...</p>
-        <style>{`
-          @keyframes pulse {
-            0% { transform: scale(0.95); opacity: 0.5; }
-            50% { transform: scale(1.05); opacity: 1; }
-            100% { transform: scale(0.95); opacity: 0.5; }
-          }
-        `}</style>
+      <div className="home-loading" role="status">
+        <img src={logoImg} alt="" width="100" height="100" />
+        <p>Cargando elegancia...</p>
       </div>
     );
   }
@@ -81,7 +80,14 @@ const Home = () => {
     <div className="home">
       <section id="hero" className="hero">
         <div className="container">
-          <img src={logoImg} alt="Medusa Logo" className="hero-logo-img" />
+          <img
+            src={logoImg}
+            alt=""
+            className="hero-logo-img"
+            width="150"
+            height="150"
+            fetchPriority="high"
+          />
           <h1>Medusa Accesorios</h1>
           <p className="slogan">Bienvenidos a Medusa accesorios, en donde la elegancia y el estilo se transforman en poder 💎🐍</p>
         </div>
@@ -91,7 +97,7 @@ const Home = () => {
         <section className="featured">
           <div className="container">
             <h2>Productos Destacados</h2>
-            <ProductCarousel products={products.destacados} />
+            <ProductCarousel products={products.destacados} label="Productos destacados" />
           </div>
         </section>
       )}
@@ -101,7 +107,7 @@ const Home = () => {
           <section key={category.key} id={category.key} className="category-section">
             <div className="container">
               <h2>{category.name}</h2>
-              <ProductCarousel products={products[category.key]} />
+              <ProductCarousel products={products[category.key]} label={category.name} />
             </div>
           </section>
         )

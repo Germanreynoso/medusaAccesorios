@@ -8,6 +8,7 @@ const Login = () => {
     const [password, setPassword] = useState('');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
+    const [showPassword, setShowPassword] = useState(false);
     const navigate = useNavigate();
 
     const handleLogin = async (e) => {
@@ -34,16 +35,23 @@ const Login = () => {
     return (
         <div className="login-container">
             <div className="login-card">
-                <h2>Medusa Admin</h2>
+                <h1>Medusa Admin</h1>
                 <p>Ingresa tus credenciales para gestionar la tienda</p>
 
-                {error && <div className="error-message">{error}</div>}
+                <div role="alert">
+                    {error && <p className="error-message">{error}</p>}
+                </div>
 
                 <form className="login-form" onSubmit={handleLogin}>
                     <div className="form-group">
-                        <label>Email de Usuario</label>
+                        <label htmlFor="email">Email de usuario</label>
                         <input
                             type="email"
+                            id="email"
+                            name="email"
+                            autoComplete="username"
+                            spellCheck="false"
+                            enterKeyHint="next"
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             placeholder="admin@medusa.com"
@@ -52,14 +60,25 @@ const Login = () => {
                     </div>
 
                     <div className="form-group">
-                        <label>Contraseña</label>
+                        <label htmlFor="current-password">Contraseña</label>
                         <input
-                            type="password"
+                            type={showPassword ? 'text' : 'password'}
+                            id="current-password"
+                            name="password"
+                            autoComplete="current-password"
+                            enterKeyHint="done"
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            placeholder="••••••••"
                             required
                         />
+                        <button
+                            type="button"
+                            className="toggle-password"
+                            aria-pressed={showPassword}
+                            onClick={() => setShowPassword((shown) => !shown)}
+                        >
+                            Mostrar contraseña
+                        </button>
                     </div>
 
                     <button type="submit" className="login-btn" disabled={loading}>

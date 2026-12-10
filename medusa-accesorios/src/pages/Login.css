@@ -1,5 +1,9 @@
 .login-container {
-    height: 100vh;
+    /* La tarjeta es clara aunque el sitio sea oscuro. */
+    color-scheme: light;
+    inline-size: 100%;
+    min-block-size: 100svh;
+    padding: 6rem 1rem 2rem;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -17,7 +21,8 @@
     text-align: center;
 }
 
-.login-card h2 {
+.login-card h1 {
+    text-shadow: none;
     margin-bottom: 8px;
     font-size: 1.8rem;
     color: #1a1a1a;
@@ -49,15 +54,16 @@
     width: 100%;
     padding: 12px 16px;
     border-radius: 12px;
-    border: 1px solid #eee;
+    border: 1px solid #8a8a8a;
     background: #f9f9f9;
     font-size: 1rem;
     color: #1a1a1a;
     transition: all 0.3s ease;
 }
 
-.login-form input:focus {
-    outline: none;
+.login-form input:focus-visible {
+    outline: 2px solid #000;
+    outline-offset: 1px;
     border-color: #000;
     background: #fff;
     box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.05);
@@ -77,6 +83,31 @@
     transition: transform 0.2s ease, background 0.2s ease;
 }
 
+.login-btn:focus-visible,
+.toggle-password:focus-visible {
+    outline: 3px solid #000;
+    outline-offset: 2px;
+}
+
+.toggle-password {
+    margin-top: 8px;
+    padding: 4px 0;
+    background: none;
+    color: #333;
+    font-family: inherit;
+    font-size: 0.85rem;
+    text-decoration: underline;
+}
+
+.toggle-password:hover {
+    background: none;
+    color: #000;
+}
+
+.toggle-password[aria-pressed='true'] {
+    font-weight: 700;
+}
+
 .login-btn:hover {
     background: #333;
     transform: translateY(-2px);
@@ -84,7 +115,7 @@
 
 .error-message {
     background: #fff5f5;
-    color: #ff4d4d;
+    color: #b00020;
     padding: 10px;
     border-radius: 8px;
     font-size: 0.85rem;

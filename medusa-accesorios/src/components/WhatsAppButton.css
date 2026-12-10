@@ -49,8 +49,10 @@
   }
 }
 
-.whatsapp-button {
-  animation: pulse 2s infinite;
+@media (prefers-reduced-motion: no-preference) {
+  .whatsapp-button {
+    animation: pulse 2s 2;
+  }
 }
 
 /* Tablet */
